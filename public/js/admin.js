@@ -7,15 +7,78 @@ class AdminApp {
     this.currentState = null;
     this.pendingAction = null; // モーダルで確認待ちのアクション
     this.pollTimer = null;
+    this.isAuthenticated = false;
     this.elements = {};
   }
 
   async init() {
     this.cacheElements();
+    this.setupDevToolsVisibility();
+
+    // 簡易PINロック確認
+    if (this.requiresAuth()) {
+      this.showAuthModal();
+      return;
+    }
+
+    await this.unlockAndStart();
+  }
+
+  requiresAuth() {
+    const pin = (typeof CONFIG !== "undefined" && CONFIG.ADMIN_PIN) ? String(CONFIG.ADMIN_PIN).trim() : "";
+    if (!pin) return false;
+    return sessionStorage.getItem("TH_ADMIN_AUTH") !== pin;
+  }
+
+  showAuthModal() {
+    if (this.elements.adminAuthModal) {
+      this.elements.adminAuthModal.classList.add("active");
+    }
+    if (this.elements.inputAdminPin) {
+      setTimeout(() => this.elements.inputAdminPin.focus(), 100);
+    }
+  }
+
+  async verifyPin(event) {
+    if (event) event.preventDefault();
+    const expected = String(CONFIG.ADMIN_PIN || "").trim();
+    const entered = this.elements.inputAdminPin ? this.elements.inputAdminPin.value.trim() : "";
+
+    if (entered === expected) {
+      sessionStorage.setItem("TH_ADMIN_AUTH", expected);
+      if (this.elements.authErrorMsg) this.elements.authErrorMsg.textContent = "";
+      if (this.elements.adminAuthModal) this.elements.adminAuthModal.classList.remove("active");
+      await this.unlockAndStart();
+    } else {
+      if (this.elements.authErrorMsg) {
+        this.elements.authErrorMsg.textContent = "パスコードが違います。";
+      }
+      if (this.elements.inputAdminPin) {
+        this.elements.inputAdminPin.value = "";
+        this.elements.inputAdminPin.focus();
+      }
+    }
+  }
+
+  setupDevToolsVisibility() {
+    if (!this.elements.devToolsBox) return;
+    const params = new URLSearchParams(window.location.search);
+    const showByQuery = params.get("dev") === "1";
+    const showByConfig = typeof CONFIG !== "undefined" && CONFIG.SHOW_DEV_TOOLS === true;
+    this.elements.devToolsBox.style.display = (showByConfig || showByQuery) ? "block" : "none";
+  }
+
+  async unlockAndStart() {
+    this.isAuthenticated = true;
+    if (this.elements.adminMainBody) {
+      this.elements.adminMainBody.classList.remove("locked-body");
+    }
+
     this.setupSyncListener();
     await this.fetchLatestState();
 
     if (!syncEngine.isLocal) {
+      this.elements.adminModeIndicator.textContent = "オンライン同期中";
       this.startPolling();
     } else {
       this.elements.adminModeIndicator.textContent = "タブ間即時連携中";
@@ -24,6 +87,11 @@ class AdminApp {
 
   cacheElements() {
     this.elements = {
+      adminMainBody: document.getElementById("adminMainBody"),
+      adminAuthModal: document.getElementById("adminAuthModal"),
+      inputAdminPin: document.getElementById("inputAdminPin"),
+      authErrorMsg: document.getElementById("authErrorMsg"),
+      devToolsBox: document.getElementById("devToolsBox"),
       adminStepLabel: document.getElementById("adminStepLabel"),
       adminPhaseTag: document.getElementById("adminPhaseTag"),
       adminQNumber: document.getElementById("adminQNumber"),
@@ -177,6 +245,7 @@ class AdminApp {
    * 誤タップ防止：確認モーダル表示
    * ------------------------------------------------------------- */
   askAction(actionType) {
+    if (!this.isAuthenticated || !this.currentState) return;
     this.pendingAction = actionType;
     const qIdx = this.currentState.questionIndex;
     const totalQ = this.currentState.questions.length;

@@ -15,8 +15,14 @@ const CONFIG = {
   // アプリタイトル
   APP_TITLE: "天浜線 文化財めぐり号 クイズ",
 
-  // デバッグログ出力
-  DEBUG: true
+  // 管理者画面の簡易パスコードロック（好きな英数字に変更可能。空文字 "" にするとロック無効）
+  ADMIN_PIN: "htmt1940",
+
+  // 管理者画面のテスト用ダミー回答ツール表示（本番は false 推奨。URL末尾に ?dev=1 を付けると一時表示可能）
+  SHOW_DEV_TOOLS: false,
+
+  // デバッグログ出力（本番は false 推奨）
+  DEBUG: false
 };
 
 if (typeof module !== "undefined" && module.exports) {

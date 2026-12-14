@@ -23,6 +23,7 @@ class PlayerApp {
 
     // GASモード時の定期ポーリング（ローカル時はBroadcastChannelで即時同期される）
     if (!syncEngine.isLocal) {
+      this.elements.modeIndicator.textContent = "オンライン同期中";
       this.startPolling();
     } else {
       this.elements.modeIndicator.textContent = "タブ間即時連携中";

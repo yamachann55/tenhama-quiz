@@ -34,18 +34,19 @@
 
 ```
 天浜線文化財めぐり号クイズ/
-├── index.html            # ポータル玄関口（回答者・管理者への案内、駅名標風）
-├── player.html           # 回答者用スマホ画面（切符風・誤タップ防止・スタンプ演出）
-├── admin.html            # 管理者用スマホ画面（運行司令盤・リアルタイム集計）
-├── css/
-│   └── retro-theme.css   # レトロベージュ・古紙・案内板風スタイルシート
-├── js/
-│   ├── config.js         # 設定ファイル（GAS URL貼り付け用）
-│   ├── mockData.js       # テスト用クイズ問題データ（天浜線文化財編）
-│   ├── sync-engine.js    # リアルタイム同期エンジン（ローカル ⇔ GAS）
-│   ├── player.js         # 回答者側ロジック
-│   └── admin.js          # 管理者側ロジック＆シミュレーター
-├── gas/
+├── public/               # Cloudflare Pages の公開ディレクトリ（Build output directory）
+│   ├── index.html        # 乗客向け案内トップページ（駅名標風）
+│   ├── player.html       # 回答者用スマホ画面（切符風・誤タップ防止・スタンプ演出）
+│   ├── admin.html        # 管理者用スマホ画面（運行司令盤・簡易PINロック・リアルタイム集計）
+│   ├── css/
+│   │   └── retro-theme.css
+│   └── js/
+│       ├── config.js     # 設定ファイル（GAS URL / ADMIN_PIN / テスト表示フラグ）
+│       ├── mockData.js   # ローカルテスト用クイズ問題データ
+│       ├── sync-engine.js
+│       ├── player.js     # 回答者側ロジック
+│       └── admin.js      # 管理者側ロジック
+├── gas/                  # 本番Webサイトには公開されないバックエンド用ファイル
 │   ├── Code.gs           # GASバックエンドコード（45人負荷対策キャッシュ付き）
 │   └── README.md         # スプレッドシート＆GASデプロイ手順書
 └── README.md             # 本書
@@ -53,8 +54,21 @@
 
 ---
 
-## 🚀 すぐにテストしてみる方法
+## ☁️ Cloudflare Pages 公開設定
 
-1. `index.html`（または `player.html` と `admin.html`）をブラウザで開きます。
-2. 管理者画面と回答者画面を画面の左右に並べて開きます。
-3. 回答者画面で名前を入力して〇を選んで送信し、管理者画面の集計や操作ボタンの動きを体験してください！
+- **プロジェクト名**: `tenhama-bunkazai-quiz`（例: `https://tenhama-bunkazai-quiz.pages.dev`）
+- **Production branch**: `main`
+- **Build command**: 空欄
+- **Build output directory**: `public`
+
+### 本番URLの使い分け
+- 乗客向けトップ: `/`（または `/player.html`）
+- スタッフ管理画面: `/admin.html`（初期PINは `public/js/config.js` の `ADMIN_PIN` で設定）
+- テスト用ダミー回答ツールを使いたいとき: `/admin.html?dev=1`
+
+---
+
+## 🚀 ローカルでテストする方法
+
+1. `public/index.html`（または `public/player.html` と `public/admin.html?dev=1`）をブラウザで開きます。
+2. 管理者画面と回答者画面を画面の左右に並べて動作を確認します。

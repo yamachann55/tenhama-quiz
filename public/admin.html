@@ -59,6 +59,34 @@
       cursor: pointer;
       font-weight: bold;
     }
+    /* 管理者認証モーダル用 */
+    .retro-input {
+      width: 100%;
+      padding: 12px;
+      font-size: 18px;
+      letter-spacing: 4px;
+      border: 2px solid var(--border-dark);
+      border-radius: 4px;
+      background-color: #fff;
+      color: var(--text-main);
+      box-sizing: border-box;
+      outline: none;
+      text-align: center;
+    }
+    .retro-input:focus {
+      border-color: var(--accent-gold);
+      box-shadow: 0 0 0 2px rgba(150, 111, 51, 0.2);
+    }
+    .auth-error {
+      color: var(--maru-red);
+      font-size: 12px;
+      font-weight: bold;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .locked-body {
+      visibility: hidden;
+    }
   </style>
 </head>
 <body>
@@ -74,7 +102,7 @@
     </header>
 
     <!-- メインボディ -->
-    <main class="retro-body">
+    <main class="retro-body locked-body" id="adminMainBody">
       <!-- 進行状況ステータス -->
       <div class="status-bar">
         <span id="adminStepLabel">第 1 問 / 全 5 問</span>
@@ -152,8 +180,8 @@
         </button>
       </div>
 
-      <!-- テスト用：ダミー回答者シミュレーションツール -->
-      <div class="dev-tools-box">
+      <!-- テスト用：ダミー回答者シミュレーションツール（本番はデフォルト非表示。?dev=1 または config.js で表示） -->
+      <div class="dev-tools-box" id="devToolsBox" style="display: none;">
         <div style="font-weight: bold; color: var(--text-sub);">【テスト用】回答者シミュレーター</div>
         <div class="dev-tools-row">
           <button class="dev-btn" onclick="adminApp.simulateAnswers(10)">+10名 回答注入</button>
@@ -180,6 +208,24 @@
         <button class="btn-cancel" onclick="adminApp.closeModal()">戻る（中止）</button>
         <button id="modalConfirmBtn" class="btn-confirm" onclick="adminApp.executeConfirmedAction()">実行する</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 管理者ロック用 認証モーダル -->
+  <div class="modal-overlay" id="adminAuthModal">
+    <div class="modal-card">
+      <div class="modal-title">🔒 運行司令室 認証</div>
+      <div class="modal-desc">
+        スタッフ専用の管理画面です。<br>
+        パスコード（PIN）を入力してください。
+      </div>
+      <form onsubmit="adminApp.verifyPin(event)">
+        <input type="password" id="inputAdminPin" class="retro-input" placeholder="パスコード入力" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <div id="authErrorMsg" class="auth-error"></div>
+        <div class="modal-actions" style="margin-top: 10px;">
+          <button type="submit" class="btn-confirm">ログイン</button>
+        </div>
+      </form>
     </div>
   </div>
 
